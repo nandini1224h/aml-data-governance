@@ -1,0 +1,37 @@
+table,column,description,sensitivity,source,transformation
+dim_entity,entity_id,Unique ID of the customer (person or business),Confidential,accounts.Entity ID,Trimmed
+dim_entity,entity_name,Customer name,Confidential,accounts.Entity Name,Trimmed; first name kept if several
+dim_entity,entity_type,Type of customer such as Corporation,Internal,accounts.Entity Name,Text before the # sign
+dim_entity,account_count,Number of accounts the customer holds,Internal,accounts,Count of distinct account_key
+dim_bank,bank_id,Unique ID of the bank,Internal,accounts.Bank ID,Leading zeros removed
+dim_bank,bank_name,Bank name,Internal,accounts.Bank Name,Trimmed
+dim_account,account_key,Unique key of the account,Confidential,accounts.Bank ID + Account Number,Joined with a hyphen
+dim_account,account_number,Account number at the bank,Confidential,accounts.Account Number,Trimmed and upper case
+dim_account,bank_id,Bank holding the account; links to dim_bank,Internal,accounts.Bank ID,Leading zeros removed
+dim_account,entity_id,Customer owning the account; links to dim_entity,Confidential,accounts.Entity ID,Trimmed
+ref_currency,currency_code,Three-letter currency code,Public,Maintained by hand,None
+ref_currency,currency_name,Currency name as used in the source,Public,Maintained by hand,None
+fct_transaction,transaction_id,Unique ID of the transaction,Internal,Added at load,Raw row number
+fct_transaction,transaction_ts,When the payment was made,Internal,transactions.Timestamp,Text converted to a timestamp
+fct_transaction,from_account_key,Sending account; links to dim_account,Confidential,transactions.From Bank + Account,Zeros removed and joined
+fct_transaction,to_account_key,Receiving account; links to dim_account,Confidential,transactions.To Bank + Account,Zeros removed and joined
+fct_transaction,amount_paid,Amount sent in payment_currency,Confidential,transactions.Amount Paid,Text converted to a decimal
+fct_transaction,payment_currency,Currency sent,Internal,transactions.Payment Currency,Name mapped to code
+fct_transaction,amount_received,Amount received in receiving_currency,Confidential,transactions.Amount Received,Text converted to a decimal
+fct_transaction,receiving_currency,Currency received,Internal,transactions.Receiving Currency,Name mapped to code
+fct_transaction,payment_format,Payment method such as WIRE,Internal,transactions.Payment Format,Trimmed and upper case
+fct_transaction,is_laundering,Whether the simulator labelled it as laundering,Restricted,transactions.Is Laundering,1 becomes true
+fct_transaction,ingested_at,When the record arrived (simulated),Internal,Added by plant_errors.py,None
+fct_transaction,review_flags,Checks asking for a manual review,Internal,dq_failures,Failed "flag" checks joined with commas
+quarantine_transactions,source_row_id,Raw row number,Internal,Added at load,None
+quarantine_transactions,transaction_ts,When the payment was made; empty if invalid,Internal,transactions.Timestamp,Text converted to a timestamp
+quarantine_transactions,from_account_key,Sending account; may be unknown,Confidential,transactions.From Bank + Account,Zeros removed and joined
+quarantine_transactions,to_account_key,Receiving account; may be unknown,Confidential,transactions.To Bank + Account,Zeros removed and joined
+quarantine_transactions,amount_paid,Amount sent; empty if missing,Confidential,transactions.Amount Paid,Text converted to a decimal
+quarantine_transactions,payment_currency,Currency sent; empty if not approved,Internal,transactions.Payment Currency,Name mapped to code
+quarantine_transactions,amount_received,Amount received; empty if missing,Confidential,transactions.Amount Received,Text converted to a decimal
+quarantine_transactions,receiving_currency,Currency received; empty if not approved,Internal,transactions.Receiving Currency,Name mapped to code
+quarantine_transactions,payment_format,Payment method,Internal,transactions.Payment Format,Trimmed and upper case
+quarantine_transactions,is_laundering,Whether the simulator labelled it as laundering,Restricted,transactions.Is Laundering,1 becomes true
+quarantine_transactions,ingested_at,When the record arrived (simulated),Internal,Added by plant_errors.py,None
+quarantine_transactions,failed_checks,Checks that caused the quarantine,Internal,dq_failures,Failed "quarantine" checks joined with commas
